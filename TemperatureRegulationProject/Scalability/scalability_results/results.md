@@ -1,53 +1,76 @@
-# Temperature controller scalability measurements
+# Local abstraction and safety synthesis test results
 
-Each large timing run generates one current building cell, with one bin per room. The controller emits one row of three safe-heater flags per room in blocks of up to 65,536. The timing consumer picks the first allowed level and totals its index. Raw per-room inputs and outputs are discarded after use.
+Tested revision `529fe74` on Windows with an Intel Core i5-1135G7 and GCC 16.2.0 (C++17, -O2).
 
-## Measured results
+## Correctness
 
-| Rooms | Timed rows | One step | Million rooms/s | Two-step replay |
-|---:|---:|---:|---:|:---|
-| 1,000,000,000 | 1,000,000,000 | 3.66 s | 273.4 | PASS |
-| 10,000,000,000 | 10,000,000,000 | 41.95 s | 238.4 | PASS |
-| 20,000,000,000 | 20,000,000,000 | 1.54 min | 216.4 | PASS |
-| 100,000,000,000 | 100,000,000,000 | 7.21 min | 231.3 | PASS |
-| 1,000,000,000,000 | 1,000,000,000,000 | 1.33 h | 209.3 | Skipped to save time (pass expected) |
+- **Dynamics** passed. Project dynamics and indexing assertions.
+- **Abstraction** passed. Grid, command encoding, boundaries and sampled successor checks.
+- **Simulation** passed. Seven simulation checks and three regenerated CSV trajectories.
+- **Local equivalence** passed. All 27,000 three-room successor boxes and all 837,000 cell–command decisions at 3 and 4 rooms were checked. Includes the small simulation suites and the three regenerated traces.
+- **Reference integration** passed. Explicit controller, policy-corruption checks, small simulations and the three archived traces.
 
-The trillion-room timing covers one complete controller step. We expect the two-step replay to pass because every building size uses the same 3,000 verified local heater decisions, and both steps matched the reference at every tested size through 100 billion rooms.
+## From bins to a controller
 
-Each replay checks all three heater choices for each room against an independently computed reference, chooses the first allowed level, and checks the resulting temperature against the model and the 17–22 °C interval. Its second step uses the updated bins. A pass covers this two-step trajectory. The checksums in the timing and replay runs use different deterministic inputs.
+Think of A, B and C as consecutive rooms in a larger ring. To predict B's next temperature, the model uses their three current bins and B's own heater. A whole-building cell is the list of all room bins. The local controller reads those bins directly.
 
-For example, the controller returned the following rows for one three-room cell. Each row is available to the caller until its batch is reused.
+**Build the abstraction.** `local_transitions(0, 0, 0)` means that all three rooms currently lie in bin 0, from 17 to 17.5 °C. The function evaluates each heater at the coldest and warmest corners. Each prediction below describes B alone.
 
-| Room | Current bin | Off | Medium | High |
-|---|---:|---|---|---|
-| A | 0 | Yes | Yes | Yes |
-| B | 0 | Yes | Yes | Yes |
-| C | 9 | No | Yes | Yes |
+| Heater in B | Possible next temperature of B | Stored value (lowest bin, highest bin, can exit) |
+|---|---|---|
+| Off | 16.190–16.6675 °C | `{-1, -1, true}` |
+| Medium | 17.081–17.545 °C | `{0, 1, false}` |
+| High | 17.972–18.4225 °C | `{1, 2, false}` |
 
-![Measured single-step application times](application_time.png)
+Here, −1 marks an empty intersection with the grid. `build_local_abstraction()` saves the three predictions for each of the 1,000 neighbourhoods, giving 3,000 local transitions.
 
-## Comparison with the explicit controller
+**Build the controller.** `safe_heaters()` accepts a level if its successor bins exist and all its outcomes stay inside the grid. For the example it returns `{false, true, true}`: B may use medium or high. `synthesize_local_safety()` stores all 1,000 such rows and checks that each has an allowed level. Every building cell therefore has an input that keeps every room safe, and the first safety pass is a fixed point. The output contains the full-grid winning certificate and the table of every allowed heater choice.
 
-| Rooms | Explicit build | Local table build | Cell–command decisions compared |
+**Apply the controller.** For a four-room cell `(2, 5, 7, 1)`, read `allowed[2][5][7]` for B and `allowed[5][7][1]` for C. Each room gets one lookup. Global cell IDs are used by the explicit reference tests. A large application streams the input bins and delivers the outputs in batches, all for the same time step.
+
+## Controller construction
+
+Each local build computes 3,000 local transitions, certifies the winning domain and constructs the complete table of heater choices. Times below are medians of three fresh build-only processes. The RSS column is the median of process high-water marks sampled just after synthesis.
+
+| Rooms | Abstraction (ms) | Synthesis (ms) | Total (ms) | Peak RSS (MiB) | Winning cells |
+|---:|---:|---:|---:|---:|---:|
+| 3 | 0.8790 | 0.0067 | 0.8852 | 4.84 | 100% |
+| 4 | 0.9031 | 0.0066 | 0.9092 | 4.83 | 100% |
+| 1,000,000,000 | 0.8379 | 0.0063 | 0.8444 | 4.83 | 100% |
+| 10,000,000,000 | 0.8443 | 0.0066 | 0.8506 | 4.83 | 100% |
+| 20,000,000,000 | 0.8614 | 0.0066 | 0.8682 | 4.83 | 100% |
+| 100,000,000,000 | 0.8430 | 0.0067 | 0.8497 | 4.84 | 100% |
+| 1,000,000,000,000 | 0.8344 | 0.0066 | 0.8410 | 4.83 | 100% |
+
+The [individual trials](build_trials.csv) also include the explicit reference builds at three and four rooms. The explicit executable samples peak RSS after construction and before verifying the controller.
+
+**Why all cells are winning.** In the three-room test, all 1,000 cells had at least one command keeping every successor inside the safe grid. The explicit and local algorithms agreed on exactly 23,582 safe cell–command pairs out of 27,000. Medium heat in every room provides one safe choice from every cell. The maximal controller also retains every other safe choice.
+
+### Independent controller comparison
+
+The explicit and local controllers for three rooms agreed on 23,582 safe cell–command pairs. For four rooms they agreed on 687,400. These counts cover every grid cell and every global command at the two sizes. [Verifier output](correctness.txt)
+
+| Rooms | Explicit build, median of three | Local build, median of three |
+|---:|---:|---:|
+| 3 | 40.091 ms | 0.8852 ms |
+| 4 | 2,067.000 ms | 0.9092 ms |
+
+![Controller construction times](controller_build.png)
+
+## One-step application
+
+Each size uses one configuration generated from the same reproducible sequence of room bins. Each run streams all rooms, selects the first allowed level for each room and discards each used block. Each completed run was checked to have produced exactly one row per room. The large two-step verifier was excluded for every size.
+
+| Rooms | Rows produced | One step | Million rooms/s |
 |---:|---:|---:|---:|
-| 3 | 60.92 ms | 0.773 ms | 27,000 agree |
-| 4 | 3,217.50 ms | 1.055 ms | 810,000 agree |
+| 1,000,000,000 | 1,000,000,000 | 3.54 s | 282.37 |
+| 10,000,000,000 | 10,000,000,000 | 35.51 s | 281.58 |
+| 20,000,000,000 | 20,000,000,000 | 1 min 11 s | 282.22 |
+| 100,000,000,000 | 100,000,000,000 | 5 min 52 s | 283.97 |
+| 1,000,000,000,000 | 1,000,000,000,000 | 1 h 23 min 13 s | 200.30 |
 
-The team notebook records six rooms as the largest previous fully enumerated run. At six rooms the explicit method has 729,000,000 transition entries. The six-room count is exact and its run is historical. The fresh build timings above use the same computer and compiler for both methods. Each is the median of three trials. The explicit timer includes model construction and synthesis. The local timer includes building and certifying the complete table.
+The [raw one-step measurements](one_step.csv) include the construction timing from each application process. The reported peak RSS covers construction. It was sampled before the application began. The large sizes run sequentially after the other tests.
 
-![Comparison of controller construction times](controller_build.png)
+![Measured one-step application times](application_time.png)
 
-## Correctness checks
-
-- All six existing integration suites passed. The optimized and explicit policies matched for every cell and command in the three- and four-room grids.
-- The small simulation suite passed 18 named checks at three rooms and three at four rooms, plus fixed-seed sweeps of 200 and 50 cases. The cold, hot and mixed 50-step traces from Amine's simulator passed Rayane's independent checks.
-- The 65,538-room boundary test passed both steps, including the last-to-first ring connection. Its maximum measured temperature error against the reference was zero on both steps.
-- Before each ring replay the checker recomputes and compares all 3,000 local decisions once.
-
-## Measurement conditions
-
-Windows, Intel Core i5-1135G7, GCC 16.2.0, C++17, -O2. Each controller timing uses one thread and one run per large size. The timing series and the independent verification series run concurrently on the same machine, so wall times reflect shared CPU load. Table construction, policy application and the two-step replay are timed separately. Per-room file I/O is excluded.
-
-The benchmark uses seed 42. The replay starts at bin centres on a separately generated reproducible ring. See the [one-step benchmark](../../IntegrationTests/benchmark_policy_application.cpp), [correctness verifier](../correctness_verification.cpp) and [large-ring replay](../../IntegrationTests/large_ring_replay.hpp).
-
-Download the [vector figures](figures.pdf), [per-size timings and replay records](measurements.csv), or [individual build trials](controller_builds.csv).
+[Download both figures as a vector PDF](figures.pdf).

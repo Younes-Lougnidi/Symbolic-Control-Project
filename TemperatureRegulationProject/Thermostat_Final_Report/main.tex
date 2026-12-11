@@ -1,0 +1,343 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=1.45cm,bottom=2.35cm,includehead,headheight=1.25cm,headsep=0.55cm,footskip=1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\DeclareMathSizes{10.95}{10.95}{8}{8}
+\DeclareMathSizes{10}{10}{8}{8}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf,skip=8pt}
+\definecolor{um6pred}{RGB}{217,74,40}
+\tcbset{colback=um6pred!4,colframe=um6pred!65!black,fonttitle=\bfseries,boxrule=.6pt,arc=2mm,left=3mm,right=3mm,breakable}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.7}
+
+% ------------------------------------------------------------
+% Colors and code listings
+% ------------------------------------------------------------
+
+\definecolor{codebg}{RGB}{242,241,236}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny,
+  keywordstyle=\color{blue},
+  commentstyle=\itshape\color{gray},
+  stringstyle=\color{orange!80!black}
+}
+
+% ------------------------------------------------------------
+% Report information (edit here)
+% ------------------------------------------------------------
+\newcommand{\ReportTitle}{Symbolic Control Project}
+\newcommand{\CourseName}{Computation Theory}
+\newcommand{\Professor}{Adnane Saoud}
+\newcommand{\Session}{Fall 2026}
+\newcommand{\Program}{Computer Engineering} % change or remove if needed
+\newcommand{\RepoLink}{{\small\url{https://github.com/Younes-Lougnidi/Symbolic-Control-Project}}}
+
+% Logos: place UM6P_logo.png and CC_logo.png in the figures folder.
+% If they are missing, text placeholders are used so the file still compiles.
+\newcommand{\UMlogo}[1]{\IfFileExists{figures/UM6P_logo.png}{\includegraphics[height=#1]{figures/UM6P_logo.png}}{\textbf{\color{um6pred}UM6P}}}
+\newcommand{\CClogo}[1]{\IfFileExists{figures/CC_logo.png}{\includegraphics[height=#1]{figures/CC_logo.png}}{\textbf{College of Computing}}}
+
+% ------------------------------------------------------------
+% Header / footer
+% ------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\includegraphics[width=2.85cm]{UM6P_logo.png}}
+\rhead{\includegraphics[width=2.45cm]{CC_logo.png}}
+\renewcommand{\headrulewidth}{0.4pt}
+\lfoot{Symbolic Control Project}
+\cfoot{Page \thepage}
+\rfoot{Prof.\ \Professor}
+\renewcommand{\footrulewidth}{0pt}
+
+% Part and section style
+\titleformat{\part}[display]{\centering\Huge\bfseries\color{um6pred}}{Part \thepart}{10pt}{}
+\titlespacing*{\part}{0pt}{12pt}{24pt}
+\titleformat{\section}{\Large\bfseries\color{um6pred}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[block]{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{10pt}{4pt}
+
+\setlist[itemize]{itemsep=2pt}
+\setlist[enumerate]{itemsep=2pt}
+
+% ============================================================
+
+% The institutional header, page geometry, typography, listings and team
+% information come from the earlier report. The ten content pages start here.
+\hypersetup{pdftitle={Symbolic control of building temperature},
+  pdfauthor={Omar Tsouli, Aymane Raiss, Amine Chrif, Rayane Khaldi, Younes Lougnidi}}
+\newcommand{\stage}[1]{{\LARGE\bfseries\color{um6pred}#1\par}}
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+\newcommand{\roomfig}[4]{\begin{center}
+  \includegraphics[width=#1\linewidth,height=#2,keepaspectratio]{#3}
+  \captionof{figure}{#4}\end{center}}
+\newcommand{\degC}{\,^{\circ}\mathrm{C}}
+\newcommand{\safeI}{\mathcal I}
+\newcommand{\gridQ}{\mathcal Q}
+\newcommand{\heater}{\mathcal H}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=1pt,topsep=3pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\lstset{numbers=none,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  basicstyle=\ttfamily\small,xleftmargin=4pt,xrightmargin=4pt,aboveskip=5pt,belowskip=5pt}
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Symbolic control of building temperature\par}
+  \vspace{3pt}
+  {\small Omar Tsouli, Aymane Raiss, Amine Chrif, Rayane Khaldi and Younes Lougnidi\par}
+  {\small\color{black!72} Computation Theory, Fall 2026 \enspace / \enspace UM6P College of Computing\par}
+  {\small Project repository\enspace \RepoLink\par}
+\end{center}
+\vspace{5pt}
+\stage{Part I \quad The explicit safety algorithm}
+\section{Building the symbolic abstraction}
+We want to keep every room between $17$ and $22\degC$ at every sampling instant. Given a temperature cell, our controller must return \emph{every} heater command that guarantees safety from that cell. We first construct the full symbolic model and apply the article's safety algorithm. We then use the ring structure to represent the same controller for any $N\geq 3$.
+
+\noindent\begin{minipage}[c]{.66\linewidth}\lead{The building.} There are $N$ rooms arranged in a ring. Room $i$ has temperature $T_i$ and heater level $u_i\in\heater=\{0,0.3,0.6\}$ (off, medium, high). Indices wrap, so rooms $N$ and $2$ are the neighbours of room $1$. \end{minipage}\hfill\begin{minipage}[c]{.30\linewidth}\centering
+\includegraphics[width=0.98\linewidth,height=3.2cm,keepaspectratio]{building_ring.pdf}\\[-1pt]
+{\footnotesize Room coupling.}\end{minipage}\par
+A superscript $+$ denotes the next sampling instant. All right-hand values come from the current instant.
+\[
+ T_i^+=T_i+\alpha(T_{i-1}+T_{i+1}-2T_i)
+       +\beta(T_e-T_i)+\gamma(T_h-T_i)u_i .
+\]
+The outside and heater temperatures are $T_e=-1\degC$ and $T_h=50\degC$. The coefficients are $\alpha=0.45$ for exchange with neighbours, $\beta=0.045$ for heat loss and $\gamma=0.09$ for heating. The safety requirement is $T(t)\in[17,22]^N$ for every sampling instant $t=0,1,\ldots$.
+
+\lead{From temperatures to cells.} Split $\safeI=[17,22]$ into ten bins $B_k=[17+0.5k,\,17+0.5(k+1)]$, $k=0,\ldots,9$. A cell $b=(b_1,\ldots,b_N)$ represents $X_b=B_{b_1}\times\cdots\times B_{b_N}$. Write $\gridQ=\{0,\ldots,9\}^N$ for the safe grid. A global input $u=(u_1,\ldots,u_N)$ belongs to $\heater^N$. At runtime we assign an internal boundary to the upper bin and $22\degC$ to bin 9. The abstraction uses closed bins and includes every bin touched by a successor interval.
+
+\lead{From a cell to its successors.} For fixed $u$, each neighbour has coefficient $\alpha>0$ and the coefficient of $T_i$ is $1-2\alpha-\beta-\gamma u_i\geq 0.001$. All remaining temperature coefficients are zero, so $T_i^+$ is monotone (non-decreasing) in all room temperatures. Thus each output attains its minimum and maximum at the lower and upper corners of $X_b$. The transition $g(b,u)$ represents the intersecting bins by their lower and upper indices and flags any possible exit.
+
+\lead{What does the box contain?} Suppose all three rooms start in bin 0, between $17$ and $17.5\degC$, and all heaters are on medium. Each room can reach a minimum of $17.081\degC$ and a maximum of $17.545\degC$ in one step. Could room A reach its minimum while room B reaches its maximum? Because all three initial temperatures enter A's update with positive weights, A only hits $17.081\degC$ when all three rooms start at $17\degC$, which forces B to hit $17.081\degC$ as well. So the box bounds each individual room tightly, yet it still contains joint states that no single starting temperature can produce.
+
+\newpage
+\section{Winning domain and maximal controller}
+Let $W$ be a candidate set of safe cells. We use $\bot$ for an exit from the grid and treat any flagged transition as having $\bot$ among its successors. Following Algorithm~1 of Girard, Meyer and Saoud, start with $W_0=\gridQ$ and repeat
+\[
+ W_{k+1}=\{b\in W_k:\ \exists u\in\heater^N,\quad
+              \emptyset\ne g(b,u)\subseteq W_k\}.
+\]
+One command must handle \emph{all} its successors. Each pass removes cells with no such command, producing a descending chain $\gridQ=W_0\supseteq W_1\supseteq\cdots$ of finite sets that therefore stabilises in at most $|\gridQ|=10^N$ passes at the greatest controlled-invariant set $W_*$. At that point we scan the commands again and return
+\[
+ C_{\max}(b)=\{u\in\heater^N:\ \emptyset\ne g(b,u)\subseteq W_*\},
+ \qquad b\in W_* .
+\]
+The first scan may stop at one successful command. The second must keep every successful command.
+
+\roomfig{0.98}{5.9cm}{explicit_transition.pdf}{A reference transition for three rooms. Medium heat in every room allows each successor bin to be either 0 or 1. The bounding box consequently contains eight cell IDs.}
+
+\lead{Reading the actual IDs.} The public abstraction uses zero-based IDs. Cell ID is $\sum_{i=1}^N b_i10^{i-1}$ and command ID is $\sum_{i=1}^N d_i3^{i-1}$, where $d_i=u_i/0.3$. Thus ID 13 means $(0.3,0.3,0.3)$. At cell 0, all-off can cross the lower limit. Medium and high are safe for each room, giving exactly the eight command IDs $\{13,14,16,17,22,23,25,26\}$.
+
+\lead{What the implementation tests.} The C++ function \texttt{all\_successors\_in\_candidate} first rejects an exit, then enumerates the bin tuples between the stored lower and upper bounds. \texttt{compute\_winning\_set} checks commands starting from ID~0 and loops until the candidate set stops changing. Here, no cell is ever dropped on the first pass: setting every heater to medium already sends the coldest and warmest corners of $[17,22]^N$ to $17.081$ and $21.721\degC$, so every cell has at least one safe choice. A second pass over all commands builds the full maximal controller.
+
+\newpage
+\section{Concretisation and closed-loop simulation}
+The explicit controller returns a list of safe command IDs for each cell. Because the box over-approximates the dynamics, applying any $u\in C_{\max}(b)$ to $T\in X_b$ keeps $f(T,u)$ inside $\safeI^N$ and in a winning cell $b'\in g(b,u)\subseteq W_*$, guaranteeing $T(t)\in[17,22]^N$ for all $t\geq0$ by induction. At each instant the simulator measures the vector $T$, locates its cell and chooses the first allowed ID so the run is repeatable. It decodes that ID into $N$ heater levels, applies them \emph{together}, and records the next vector. After $K$ completed updates the trace contains $K+1$ temperature observations and $K$ commands.
+
+\begin{lstlisting}[language=C++]
+auto cell = abstraction::locate_cell(current);
+auto id = controller[cell].front();
+auto powers = abstraction::decode_command(id, N);
+auto next = dyn::f(current, powers);
+\end{lstlisting}
+Once the state passes bounds checks, the simulator runs these four lines. Bad starting inputs (non-finite values or temperatures outside $[17,22]\degC$) are rejected up front, and the loop halts whenever a cell has no allowed commands. We track that case separately with an \texttt{uncertified} flag so a missing command is not confused with a temperature out of bounds.
+
+\roomfig{0.96}{7.3cm}{mixed_trajectory.pdf}{Recorded three-room trajectory starting at $(17,19.5,22)\degC$. The first all-off command brings the cold and hot rooms inside the interval as they exchange heat with their neighbours.}
+
+\lead{One step we can check by hand.} The mixed initial vector maps to bins $(0,5,9)$, ID 950. The simulator selects ID 0. For room 1, the next temperature is $17+0.45(22+19.5-34)+0.045(-1-17)=19.565\degC$. The recorded next vector is $(19.565,18.5775,17.590)\degC$. All three entries use the same initial vector.
+
+\lead{Independent replay.} The cold, hot and mixed traces each contain 50 updates. Their observed temperature ranges were $[17.00000,18.00544]$, $[17.14740,22.00000]$ and $[17.00000,22.00000]\degC$. An independent implementation recomputed every update from its recorded input. Across the three CSV files the largest discrepancy was $8.88\times10^{-6}\degC$, consistent with five-decimal CSV output.
+
+\newpage
+\section{The cost of explicit construction}
+Each additional room contributes ten possible bins and three possible inputs. The transition table has $10^N3^N=30^N$ entries. Each entry contains an exit flag and two length-$N$ bin vectors. The reference implementation therefore needs storage proportional to $N30^N$ just for these entries, before accounting for the command lists. A box represents many successors compactly. It still has to be stored once for every cell--command pair.
+
+\roomfig{0.92}{6.3cm}{explicit_growth.pdf}{Number of explicit transition entries. At six rooms the grid has one million cells, each with 729 candidate commands. The horizontal scale is logarithmic.}
+
+\lead{In-memory measurements.} Isolated runs on an Apple M3 Pro with 18 GiB RAM used Clang~17, C++17 and \texttt{-O2}. We timed abstraction and synthesis separately. The amount of physical RAM occupied by the running program is its \emph{resident set size} (RSS). The table reports peak RSS, the largest such amount recorded during the build. All tested cells were winning.
+\begin{center}\small
+\begin{tabular}{@{}r r r r r r@{}}\toprule
+Rooms & Entries & Abstraction & Synthesis & Total & Peak RSS\\\midrule
+3 & 27,000 & 4.170 ms & 7.634 ms & 11.805 ms & 4.48 MiB\\
+4 & 810,000 & 117.416 ms & 402.962 ms & 520.378 ms & 78.70 MiB\\
+5 & 24,300,000 & 4.174 s & 25.958 s & 30.131 s & 1,939.41 MiB\\\bottomrule
+\end{tabular}\end{center}
+\lead{What disk storage bought us.} The team's earlier streamed explicit run reached six rooms. Its packed transition file occupied 5.103 GB: one byte for the exit flag and one byte per room for the two four-bit bin indices, or seven bytes per pair plus a short header. This is disk size. It is distinct from the peak RSS above. Disk-backed enumeration still writes and revisits 729 million entries. The decisive question was which pieces of each entry would be identical across many different building configurations.
+
+\lead{Comparison protocol.} We use the Mac runs to document the original bottleneck. Pages 8--9 compare the two methods on the same Windows machine and report the local construction time separately from the cost of reading a building of size $N$.
+
+\newpage
+\stage{Part II \quad The local safety algorithm}
+\section{An abstraction for one room and its neighbours}
+Suppose three consecutive rooms are A, B and C. To predict the \emph{next temperature of B}, the model reads the current temperatures of A, B and C and the heater in B. Heaters in A and C affect their own next temperatures. Those new temperatures enter B's dynamics one sampling instant later. This observation lets us compute a transition for one output coordinate and reuse it around the ring.
+
+\lead{What one entry contains.} For each triple of bin indices $(l,m,r)$ and each level $h\in\heater$, we compute the reachable interval for the middle room. We save its lowest and highest intersected bin and an exit flag. When the interval misses $[17,22]\degC$ completely, we store $-1$ for both bounds; if it only sticks out on one side, the exit flag is still raised alongside any valid bins it touches. In code, we call the existing three-room dynamics on the low and high corners and keep only the middle room's entry.
+\begin{lstlisting}[language=C++]
+const auto [low, high] = abstraction::cell_bounds({left, middle, right});
+const VEC_N heaters{0.0, dyn::u_lo + level * dyn::d_u, 0.0};
+const auto [next_low, next_high] = dyn::reachable_bounds(low, high, heaters);
+// The next interval for the middle room is [next_low[1], next_high[1]].
+\end{lstlisting}
+The two zero heater entries fill unused command arguments for this output. The measured neighbour temperatures still enter the calculation.
+
+\roomfig{0.99}{5.7cm}{local_abstraction.pdf}{The same cold neighbourhood under all three heater levels. Each bar is the set of possible next temperatures of B, evaluated over the full current bins.}
+
+\lead{Numerical example.} With $(l,m,r)=(0,0,0)$, off gives $[16.1900,16.6675]\degC$, entirely below the grid. Medium gives $[17.0810,17.5450]\degC$ and high gives $[17.9720,18.4225]\degC$. The stored triples (lower bin, upper bin, exit) are $(-1,-1,\text{true})$, $(0,1,\text{false})$ and $(1,2,\text{false})$.
+
+\lead{Construction size.} The local builder computes $10^3$ neighbourhoods times three heaters, or 3,000 transitions. The table has three input-bin indices and describes one room's successor. The same transition applies at any room because the dynamics, heater levels and comfort interval are identical throughout the ring.
+
+\newpage
+\section{Building and applying the local controller}
+\lead{Synthesis.} For each neighbourhood we test all three entries of its local abstraction. A heater level is allowed when its successor interval has a nonempty bin range and cannot leave $[17,22]\degC$. We store a row of three Boolean values in the order off, medium, high. Across the 1,000 rows, 2,860 of the 3,000 level choices pass. Every row has at least one allowed level. The implementation checks this condition before issuing the full-grid winning certificate.
+
+\begin{lstlisting}[language=C++]
+const auto model = local_safety::build_local_abstraction();
+const auto result = local_safety::synthesize_local_safety(model);
+const auto rows = local_safety::safe_commands_for_cell(
+    result.controller, abstraction::Cell{0, 0, 0});
+\end{lstlisting}
+For this input each of the three output rows is \texttt{\{false, true, true\}}. The rows represent the full set of $2\times2\times2=8$ building commands. Choosing medium in A and high in B and C gives command ID $1+2(3)+2(9)=25$. From $(17,17,17)\degC$, that command produces $(17.081,17.972,17.972)\degC$ in one simultaneous update.
+
+\roomfig{0.92}{6.6cm}{heater_choices.pdf}{Each row lists the permitted levels. The three selected entries show one concrete command that can be applied at the current instant. The alternative entries remain available to the controller.}
+
+\lead{One lookup per room.} For a cell $b=(b_1,\ldots,b_N)$, room $i$ reads the table at $(b_{i-1},b_i,b_{i+1})$. Room 1 reads $(b_N,b_1,b_2)$ and room $N$ reads $(b_{N-1},b_N,b_1)$. The indices refer to room bins measured at the same instant. All $N$ lookups use the same table, without forming a global cell or command ID.
+
+For the prescribed grid, construction time is independent of $N$. Each room needs one $O(1)$ lookup, so returning all $N$ rows takes $\Theta(N)$ time.
+
+\newpage
+\section{Proof of correctness and maximality}
+\lead{Claim.} For every ring with $N\geq3$, the maximal winning domain is the full grid $\gridQ$. At every cell $b$, the maximal controller of the explicit abstraction is
+\[
+                 C_{\max}(b)=\prod_{i=1}^{N}L_i(b).
+\]
+Here $L_i(b)\subseteq\heater$ is room $i$'s list of allowed levels, and $\prod$ denotes a Cartesian product: its elements are the vectors $u=(u_1,\ldots,u_N)$ obtained by choosing one listed level per room. Maximality is with respect to the prescribed bins and three input levels.
+
+\lead{Why the local test is exact.} Let $D_i(b)=B_{b_{i-1}}\times B_{b_i}\times B_{b_{i+1}}$ be the possible triples around room $i$. Write $F(x,y,z,h)$ for the scalar update of a room with current temperature $y$, neighbours $x,z$ and heater $h$. Denote the coldest and warmest corners of $D_i(b)$ by $d^-$ and $d^+$. Section 1 proves monotonicity in all three temperatures. Both corners belong to the closed bins. Consequently the test of Section 5 is exactly
+\[
+\begin{aligned}
+h\in L_i(b)
+ &\iff 17\leq F(d^-,h)\quad\text{and}\quad F(d^+,h)\leq22\\
+ &\iff F(d,h)\in\safeI \quad\text{for every }d\in D_i(b).
+\end{aligned}
+\]
+Here $F(d,h)$ applies $F$ to the three entries of $d$ and the level $h$.
+
+\lead{Winning domain.} The table check establishes that every one of the 1,000 neighbourhoods has a nonempty list. Take any $b\in\gridQ$ and choose $u_i\in L_i(b)$ for each room. The heaters have independent settings. By the local test, all next temperatures lie in $\safeI$, so the explicit successor box has no exit and every successor belongs to $\gridQ$. Hence $W_1=W_0=\gridQ$ in the article's fixed point. The same choice argument applies again at every successor.
+
+\lead{First inclusion.} Pick any $u\in\prod_i L_i(b)$ and any starting state in $X_b$. By the local test, every room's next temperature stays in $\safeI$, and because the explicit box uses the exact same corner bounds on each coordinate, $g(b,u)$ is nonempty and contained in $W_*$, which puts $u$ in $C_{\max}(b)$.
+
+\lead{Reverse inclusion.} In the other direction, suppose $u$ does not belong to $\prod_i L_i(b)$, meaning at least one room $j$ gets a disallowed heater level. Exactness gives a triple in $D_j(b)$ for which room $j$ exits $\safeI$. Assign those three temperatures and choose any temperature in each remaining bin. This is a valid point of $X_b$ because the cell is a product and the three rooms are distinct. Other heaters cannot change room $j$'s next temperature. Thus $g(b,u)$ has an exit and $u\notin C_{\max}(b)$. Both inclusions hold. \hfill\rule{0.7em}{0.7em}
+
+\lead{A concrete witness.} Consider three rooms at $(17,17,17)\degC$ in cell $(0,0,0)$. Give the two outer rooms high heat and the middle room no heat. Room~2 drops to $17+0.045(-1-17)=16.19\degC$. Although its two neighbours warm up during that step, their updated values do not enter room~2's equation until the next sampling instant, so this single state already disqualifies $(0.6,0,0.6)$ on cell $(0,0,0)$.
+
+Overlapping triples share rooms, which causes no issue because every lookup reads from the same current temperature vector. If a neighbourhood had no safe level, a full-grid certificate could not be issued and a smaller winning domain would have to be computed.
+
+\newpage
+\section{Verification against the explicit implementation}
+A proof about the model does not detect a reversed neighbour index or an incorrect boundary comparison in C++. We therefore checked the actual outputs against the explicit controller. For the two small grids only, we decoded each global command ID into its base-three digits. The local controller admits that ID exactly when every digit appears in its room's row. We compared the resulting lists cell by cell.
+
+\vspace{2pt}{\centering\small
+\begin{tabular}{@{}r r r r r@{}}\toprule
+Rooms & Pairs checked & Explicit accepts & Local accepts & Disagreements\\\midrule
+3 & 27,000 & 23,582 & 23,582 & 0\\
+4 & 810,000 & 687,400 & 687,400 & 0\\\bottomrule
+\end{tabular}\par}\vspace{4pt}
+A pair is one building cell and one whole-building command. At four rooms this means $10^4$ cells times $3^4$ commands. Matching totals alone would allow different accepted sets. The verifier compared decisions for all \textbf{837,000 individual pairs}, including all rejections. We rebuilt and reran the small verifier for this report and reproduced zero disagreements.
+\begin{lstlisting}[language=C++]
+auto digits = command;
+bool allowed = true;
+for (const auto& row : choices) {
+    allowed &= row[digits % dyn::nu];   // this room's base-3 digit
+    digits /= dyn::nu;
+}
+\end{lstlisting}
+For example, ID 21 has digits $(0,1,2)$. It is accepted at a cell precisely when its three rows allow off, medium and high, respectively.
+
+\lead{Checks below and above the controller.} At $N=3$ the verifier reconstructed all 27,000 successor boxes from local entries and compared both bounds of every coordinate and the combined exit flag. An independent checker also rejected deliberately corrupted results, including an exiting command, a duplicate command and a flipped exit flag. The simulation tests passed $18/18$ named cases and $200/200$ fixed-seed cases at three rooms, then $3/3$ and $50/50$ at four rooms. This suite also replayed the mixed trace from page~3. Exact 100\% agreement relies on $W_*=\gridQ$ here: if tighter parameters shrunk $W_*$ below $\gridQ$, extra fixed-point passes would couple heater choices across neighbouring rooms, so our local solver would decline to certify the grid and any local rule would only give a conservative subset of $C_{\max}$.
+
+\lead{Comparable construction costs.} The Windows tests used the same Intel Core i5-1135G7, GCC 16.2.0, C++17 and \texttt{-O2} for both methods, reporting medians of three fresh build processes. Total build time includes abstraction, winning-domain synthesis and full maximal controller construction, excluding verification, simulation and application.
+
+\vspace{-1pt}{\centering\small
+\begin{tabular}{@{}r rr rr@{}}\toprule
+ & \multicolumn{2}{c}{Total build time} & \multicolumn{2}{c}{Peak process RSS through build}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Rooms & Explicit & Local & Explicit & Local\\\midrule
+3 & 40.091 ms & 0.8852 ms & 8.42 MiB & 4.84 MiB\\
+4 & 2,067.000 ms & 0.9092 ms & 107.02 MiB & 4.83 MiB\\\bottomrule
+\end{tabular}\par}\vspace{3pt}
+At four rooms the local construction used about $1/22$ of the measured peak RAM and took about $1/2{,}273$ of the build time. While the explicit builder loops through all 810,000 cell--command pairs, the local builder still only computes 3,000 transitions. The tables themselves are tiny (36,000 bytes for the local abstraction and 3,000 bytes for the controller), so almost all of the 4.83~MiB RSS is ordinary process overhead. For larger rings we report local timings directly.
+
+\newpage
+\section{Large-scale benchmarks up to one trillion rooms}
+Controller construction and a full pass over the building are measured with two separate timers. The competition time is
+$T_{\rm build}=T_{\rm abs}+T_{\rm ctrl}$: computing the local abstraction, then certifying the winning domain and building its maximal controller. Applying the resulting controller to one supplied building configuration has a separate timer. For each large $N$ the same reproducible generator (seed 42) supplied $N$ current bins. The consumer selected the first allowed heater and counted the rows. Each run produced exactly $N$ rows.
+
+\begin{center}\small
+\begin{tabular}{@{}r r r r r r r@{}}\toprule
+&\multicolumn{4}{c}{Build-only, median of three}&\multicolumn{2}{c}{One complete application}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Rooms & $T_{\rm abs}$ & $T_{\rm ctrl}$ & $T_{\rm build}$ & Peak RSS & Elapsed & M rooms/s\\
+& ms & ms & ms & MiB & &\\\midrule
+1 billion   & 0.8379 & 0.0063 & 0.8444 & 4.83 & 3.54 s & 282.37\\
+10 billion  & 0.8443 & 0.0066 & 0.8506 & 4.83 & 35.51 s & 281.58\\
+20 billion  & 0.8614 & 0.0066 & 0.8682 & 4.83 & 1 min 11 s & 282.22\\
+100 billion & 0.8430 & 0.0067 & 0.8497 & 4.84 & 5 min 52 s & 283.97\\
+1 trillion  & 0.8344 & 0.0066 & 0.8410 & 4.83 & 1 h 23 min 13 s & 200.30\\\bottomrule
+\end{tabular}
+\end{center}
+We launched a fresh process for each row's room count, and because building the local table does not depend on $N$, all five medians hover around 0.85~ms and 4.83~MiB (mostly base process memory). Because each build column takes its own median independently, the rounded phase times do not have to add up to the total column. We record peak RSS right after synthesis finishes, before reading any room bins. The last two columns describe one run per size, with 100\% winning cells by the full-grid certificate.
+
+\roomfig{0.94}{6.3cm}{application_times.pdf}{Log--log plot of one full pass on a single generated building at each size. The timer covers bin generation, table lookup and picking one safe heater per room, with no per-room disk writes.}
+
+\lead{The trillion-room result.} Processing $10^{12}$ rows took $4{,}992.57$~s, or $200.30$ million rooms/s. Work and memory per room do not change with $N$: the drop from ${\approx}282$--$284$ million rooms/s on the shorter runs comes from laptop power/thermal throttling and background OS activity during an 83-minute run. Within that same process, building the abstraction took $0.8931$~ms and synthesis took $0.0063$~ms ($0.8994$~ms combined), which differ slightly from the three-run build-only medians above. That run evaluates a single time step on one generated state without running a second physical update, while the proof on page~7 covers every other cell.
+
+\newpage
+\section{Processing the building in bounded memory}
+At a trillion rooms, even three one-byte heater flags per room would occupy 3 TB if we retained every output in RAM. We can consume the rows in order of delivery. The input callback \texttt{next\_bin()} supplies one bin at a time. The output callback \texttt{use\_block(first, choices)} receives the room index and the safe levels for one block. The benchmark consumes each block immediately. A caller that needs a persistent record can write it before the next block reuses the storage.
+
+\roomfig{0.98}{4.7cm}{batch_buffer.png}{The output buffer holds at most 65,536 rows. Its three one-byte flags per row occupy 196,608 bytes (192 KiB) at capacity, separate from the table and the rest of the process.}
+
+Reusing the output buffer is safe because each lookup needs only three input bins. At the end of a batch, we keep the last two bins. When the next bin arrives, these three values give the next room exactly the neighbours it would have in a single uninterrupted scan. We also keep the first two bins so we can handle the link between rooms $N$ and 1 at the end of the ring: rooms $2$ through $N$ are delivered first in batches of up to 65,536, and room $1$ is emitted last as a one-room wrap-around block once room $N$'s bin arrives (which is why \texttt{use\_block} passes the starting index \texttt{first}). All lookups use the temperatures measured at the same instant.
+
+We tested this boundary explicitly with 65,538 rooms, two more than a full buffer can hold (producing a full 65,536-room batch, a one-room overflow batch, and the final room-1 wrap-around block). We applied the selected heaters to all rooms together, then repeated the scan with the updated temperatures. After each of the two updates, the temperatures agreed with the independent reference, including for rooms on either side of the batch boundary.
+
+\lead{Conclusion.} Explicit synthesis gave us a reference controller we could audit exhaustively. The local method preserves its winning domain and every allowed command, while sharing 3,000 transitions across the ring. For a fixed batch size the working memory is bounded independently of $N$. The remaining cost is reading and returning one row per room, which accounts for the linear application time.
+
+
+\end{document}
