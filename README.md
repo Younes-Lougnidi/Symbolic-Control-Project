@@ -4,7 +4,7 @@ Two C++17 projects for the Computation Theory course at UM6P College of Computin
 
 | Project | Control objective | Report |
 | --- | --- | --- |
-| [Mobile robot](RobotProject/) | Visit exactly one of R1 and R2, then reach R3 while avoiding R4 until completion. | [Robot report (PDF)](RobotProject/Symbolic_Control_Project_Report/main.pdf) |
+| [Mobile robot](RobotProject/) | Visit exactly one of R1 and R2, then reach R3 while avoiding R4 until completion. 
 | [Building thermostat](TemperatureRegulationProject/) | Keep every room between 17 and 22 °C at every sampling instant. | [Thermostat report (PDF)](TemperatureRegulationProject/Thermostat_Final_Report/main.pdf) |
 
 ## Mobile robot
